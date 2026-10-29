@@ -7,4 +7,7 @@ token-cache.json
 # binaries ship as release assets, not in git
 kopia-gdrive-amd64
 kopia-gdrive-arm64
+kopia-gdrive-darwin-amd64
+kopia-gdrive-darwin-arm64
+kopia-gdrive-windows-amd64.exe
 SHA256SUMS

@@ -25,7 +25,8 @@ stock kopia once the backend merges upstream.
 
 ## Requirements
 
-- Linux with systemd, x86_64 or arm64, root access
+- Linux with systemd (x86_64/arm64, root access), Windows 10/11 x64,
+  or macOS (Apple Silicon or Intel) — see per-OS sections below
 - A Google account
 - A one-time Google Cloud setup (~5 minutes, free, no billing):
   your own OAuth client
@@ -132,6 +133,39 @@ Verify the gating any time with
 `systemctl status kopia-gdrive-backup.service` — skipped runs show
 the SSID decision from the condition check.
 
+## Windows and macOS
+
+Per-user installers (no admin rights needed): daily backup of the
+user's profile/home folder at 13:00 local time with catch-up when the
+machine was off or asleep, weekly 10% verification, same retention and
+encryption as the Linux setup. Both expect `client.json` in the user's
+Downloads folder and print the repository password at the end —
+**record it; there is no reset.**
+
+**Windows** (PowerShell):
+
+```powershell
+irm https://github.com/arsenixprime/kopia-gdrive-setup/releases/latest/download/setup-kopia-gdrive.ps1 | iex
+```
+
+Installs under `%LOCALAPPDATA%\kopia-gdrive` with two Task Scheduler
+jobs (`kopia-gdrive backup` / `kopia-gdrive verify`); excludes
+`AppData`. Log: `%LOCALAPPDATA%\kopia-gdrive\backup.log`.
+
+**macOS** (Terminal):
+
+```sh
+curl -fsSL https://github.com/arsenixprime/kopia-gdrive-setup/releases/latest/download/setup-kopia-gdrive-mac.sh | bash
+```
+
+Installs under `~/Library/Application Support/kopia-gdrive` with two
+launchd agents (`com.kopia-gdrive.backup` / `.verify`); excludes
+Trash, `Library/Caches`, `Library/CloudStorage` (cloud-sync
+placeholders), `Library/Developer`, and app container data. The script
+walks the user through granting the binary **Full Disk Access**
+(required on modern macOS to read Documents/Desktop). Log:
+`~/Library/Logs/kopia-gdrive.log`.
+
 ## Day-2 operations
 
 ```sh
@@ -169,8 +203,10 @@ repository you can reconnect to later.
 - Google Drive caps uploads at **750 GB/day per account**. A larger
   first backup stops at the cap with a clear error and resumes on the
   next daily run — multi-terabyte seeding takes a few days, by design.
-- Linux + systemd only (the backend itself is cross-platform; this
-  installer is not).
+- The Linux installer is full-host (runs as root, backs up `/`); the
+  Windows/macOS installers are per-user (back up the user's
+  profile/home). Launchd runs a missed backup when the Mac wakes, but
+  not across reboots — Macs that get shut down daily back up less often.
 - Never commit `client.json` or any `*token*.json` to a fork of this
   repo — `.gitignore` guards them, but they are secrets: `client.json`
   loosely (it identifies your OAuth app), tokens absolutely.

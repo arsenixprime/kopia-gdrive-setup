@@ -1,0 +1,23 @@
+pkgbase = kopia-gdrive-bin
+	pkgdesc = Encrypted kopia backups to Google Drive (native gdrive backend) with turnkey systemd setup
+	pkgver = 0.4.0
+	pkgrel = 1
+	url = https://github.com/arsenixprime/kopia-gdrive-setup
+	install = kopia-gdrive-bin.install
+	arch = x86_64
+	arch = aarch64
+	license = Apache-2.0
+	depends = openssl
+	optdepends = networkmanager: wifi SSID detection for roaming (laptop) mode
+	optdepends = iw: wifi SSID detection fallback for roaming mode
+	provides = kopia-gdrive
+	options = !strip
+	options = !debug
+	source = setup-kopia-gdrive-0.4.0.sh::https://github.com/arsenixprime/kopia-gdrive-setup/releases/download/v0.4.0/setup-kopia-gdrive.sh
+	sha256sums = 956c888b79c6e11c3240b1829eca599dddf86036ffdbe04b8af68758b6628be5
+	source_x86_64 = kopia-gdrive-0.4.0-amd64::https://github.com/arsenixprime/kopia-gdrive-setup/releases/download/v0.4.0/kopia-gdrive-amd64
+	sha256sums_x86_64 = c50741f90889578558f94e5bba8b85c5f98a99a659ca65ccfe35107606244544
+	source_aarch64 = kopia-gdrive-0.4.0-arm64::https://github.com/arsenixprime/kopia-gdrive-setup/releases/download/v0.4.0/kopia-gdrive-arm64
+	sha256sums_aarch64 = 5a46a1c99ea77b3d44a96e78e407ada4c458795ba4f76431683743c0e4539ead
+
+pkgname = kopia-gdrive-bin

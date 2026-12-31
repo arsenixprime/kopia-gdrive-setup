@@ -1,0 +1,19 @@
+post_install() {
+  echo "To set up nightly encrypted backups to Google Drive:"
+  echo "  1. one-time Google OAuth client setup (see the README):"
+  echo "     https://github.com/arsenixprime/kopia-gdrive-setup#readme"
+  echo "  2. cd to the directory holding your client.json, then:"
+  echo "     sudo kopia-gdrive-setup"
+  if [ -x /usr/local/bin/kopia-gdrive ]; then
+    echo "NOTE: /usr/local/bin/kopia-gdrive exists (from a manual install)."
+    echo "Existing systemd units keep using it; remove it to switch fully"
+    echo "to this package's /usr/bin/kopia-gdrive, then re-run the setup."
+  fi
+}
+
+post_upgrade() {
+  if systemctl -q is-enabled kopia-gdrive-backup.timer 2>/dev/null; then
+    echo "kopia-gdrive updated; the nightly timer will use the new binary"
+    echo "automatically if your units point at /usr/bin/kopia-gdrive."
+  fi
+}

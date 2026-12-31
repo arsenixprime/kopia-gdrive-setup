@@ -80,6 +80,24 @@ Additional machines: repeat on each machine with the same `client.json`
 or copy an existing machine's token as `gdrive-token.json` instead of
 `client.json` to skip the browser consent.
 
+### Arch Linux (AUR)
+
+No cloning or manual downloads — install
+[`kopia-gdrive-bin`](https://aur.archlinux.org/packages/kopia-gdrive-bin)
+with your AUR helper, then run the setup from the directory holding
+your `client.json`:
+
+```sh
+yay -S kopia-gdrive-bin        # or: paru -S kopia-gdrive-bin
+cd ~/Downloads                 # wherever client.json is
+sudo kopia-gdrive-setup
+```
+
+The package installs the checksum-pinned release binary as
+`/usr/bin/kopia-gdrive` and the setup script as `kopia-gdrive-setup`.
+All overrides (including roaming mode) and day-2 operations work the
+same as above. The PKGBUILD source lives in [`aur/`](aur/).
+
 ## What it sets up
 
 - Repository in an app-owned Drive folder `kopia-backup-<hostname>`
@@ -135,12 +153,40 @@ the SSID decision from the condition check.
 
 ## Windows and macOS
 
-Per-user installers (no admin rights needed): daily backup of the
-user's profile/home folder at 13:00 local time with catch-up when the
-machine was off or asleep, weekly 10% verification, same retention and
-encryption as the Linux setup. Both expect `client.json` in the user's
-Downloads folder and print the repository password at the end —
+Per-user installers (no admin rights needed): nightly backup of the
+user's profile/home folder, weekly 10% verification, same retention
+and encryption as the Linux setup. Both expect `client.json` in the
+user's Downloads folder and print the repository password at the end —
 **record it; there is no reset.**
+
+**Schedule.** At install, each machine picks a random nightly time in
+the **01:00–05:00** window and keeps it (saved as `schedule.txt` /
+`schedule` in the install folder; re-runs reuse it, so a fleet stays
+spread out — machines installed before this existed get a time on
+their next re-run). The weekly verify runs Sundays two hours after the
+backup time. Override the window with `BACKUP_WINDOW="start-end"`
+(whole hours 0–23; may wrap past midnight, e.g. `22-2`; start == end
+means any time of day) — setting it picks a fresh random time:
+
+```powershell
+$env:BACKUP_WINDOW='22-2'; irm https://github.com/arsenixprime/kopia-gdrive-setup/releases/latest/download/setup-kopia-gdrive.ps1 | iex
+```
+
+```sh
+curl -fsSL https://github.com/arsenixprime/kopia-gdrive-setup/releases/latest/download/setup-kopia-gdrive-mac.sh | BACKUP_WINDOW=22-2 bash
+```
+
+**Catch-up.** A machine that was off or asleep at its scheduled time
+backs up as soon as it can: Windows via `StartWhenAvailable`, macOS
+when the Mac wakes. A run starting more than an hour late first waits
+a random 0–30 minutes, so a fleet switched on together at 9:00 doesn't
+upload in unison.
+
+**Waking.** On Windows, desktops (no battery detected) set `WakeToRun`
+so the PC wakes from sleep for the backup; laptops don't. Override
+with `BACKUP_WAKE=1` or `0`. A per-user macOS launchd agent cannot
+wake the machine: a sleeping Mac backs up when it wakes, and a Mac
+that was shut down overnight skips that night.
 
 **Windows** (PowerShell):
 

@@ -1,0 +1,34 @@
+# Maintainer: James Peverill <james@greensightag.com>
+# Upstream: https://github.com/arsenixprime/kopia-gdrive-setup
+# This file is maintained in the aur/ directory of that repo and mirrored
+# to the AUR. Binaries are static (CGO_ENABLED=0) builds of the kopia fork
+# with the rewritten native Google Drive backend.
+pkgname=kopia-gdrive-bin
+pkgver=0.4.0
+pkgrel=1
+pkgdesc="Encrypted kopia backups to Google Drive (native gdrive backend) with turnkey systemd setup"
+arch=('x86_64' 'aarch64')
+url="https://github.com/arsenixprime/kopia-gdrive-setup"
+license=('Apache-2.0')
+depends=('openssl')
+optdepends=('networkmanager: wifi SSID detection for roaming (laptop) mode'
+            'iw: wifi SSID detection fallback for roaming mode')
+provides=('kopia-gdrive')
+options=('!strip' '!debug')
+install=kopia-gdrive-bin.install
+_dl="$url/releases/download/v$pkgver"
+source=("setup-kopia-gdrive-$pkgver.sh::$_dl/setup-kopia-gdrive.sh")
+source_x86_64=("kopia-gdrive-$pkgver-amd64::$_dl/kopia-gdrive-amd64")
+source_aarch64=("kopia-gdrive-$pkgver-arm64::$_dl/kopia-gdrive-arm64")
+sha256sums=('956c888b79c6e11c3240b1829eca599dddf86036ffdbe04b8af68758b6628be5')
+sha256sums_x86_64=('c50741f90889578558f94e5bba8b85c5f98a99a659ca65ccfe35107606244544')
+sha256sums_aarch64=('5a46a1c99ea77b3d44a96e78e407ada4c458795ba4f76431683743c0e4539ead')
+
+package() {
+  case "$CARCH" in
+    x86_64)  _bin="kopia-gdrive-$pkgver-amd64" ;;
+    aarch64) _bin="kopia-gdrive-$pkgver-arm64" ;;
+  esac
+  install -Dm755 "$srcdir/$_bin" "$pkgdir/usr/bin/kopia-gdrive"
+  install -Dm755 "$srcdir/setup-kopia-gdrive-$pkgver.sh" "$pkgdir/usr/bin/kopia-gdrive-setup"
+}

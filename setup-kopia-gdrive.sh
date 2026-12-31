@@ -4,7 +4,11 @@
 #   sudo ./setup-kopia-gdrive.sh
 #
 # Expects in the same directory:
-#   kopia-gdrive-amd64 / kopia-gdrive-arm64   (binary for this arch)
+#   kopia-gdrive-amd64 / kopia-gdrive-arm64   (binary for this arch;
+#                       not needed if kopia-gdrive is already installed,
+#                       e.g. via the AUR package kopia-gdrive-bin — then
+#                       run `sudo kopia-gdrive-setup` from the directory
+#                       holding your credentials file)
 # and ONE of:
 #   client.json        (your OAuth Desktop client from the Google Cloud
 #                       console — a browser consent runs during setup;
@@ -32,7 +36,13 @@
 set -euo pipefail
 
 [ "$(id -u)" -eq 0 ] || { echo "run as root (sudo)"; exit 1; }
-cd "$(dirname "$0")"
+# Run from the bundle directory when invoked as ./setup-kopia-gdrive.sh.
+# When installed on PATH (e.g. as kopia-gdrive-setup from the AUR package),
+# stay in the caller's directory — that's where client.json lives.
+case "$(dirname "$0")" in
+  /usr/bin|/usr/local/bin|/bin) ;;
+  *) cd "$(dirname "$0")" ;;
+esac
 
 SNAPSHOT_PATHS="${SNAPSHOT_PATHS:-/}"
 FOLDER_NAME="${FOLDER_NAME:-kopia-backup-$(hostname -s)}"
@@ -47,7 +57,15 @@ case "$ARCH" in
   aarch64) BIN=kopia-gdrive-arm64 ;;
   *) echo "unsupported arch $ARCH"; exit 1 ;;
 esac
-[ -f "$BIN" ] || { echo "missing $BIN — download it from the GitHub release (see README) or build from source"; exit 1; }
+KG=""
+if [ ! -f "$BIN" ]; then
+  KG=$(command -v kopia-gdrive || true)
+  if [ -z "$KG" ]; then
+    echo "missing $BIN — download it from the GitHub release (see README),"
+    echo "build from source, or install the kopia-gdrive-bin AUR package"
+    exit 1
+  fi
+fi
 if [ ! -f gdrive-token.json ] && [ ! -f client.json ]; then
   echo "missing credentials: put client.json (OAuth Desktop client, see README)"
   echo "or gdrive-token.json (existing authorized token) next to this script"
@@ -59,8 +77,13 @@ CONFIG=$ETC/repository.config
 export KOPIA_CHECK_FOR_UPDATES=false
 
 echo "== installing binary =="
-install -m 0755 "$BIN" /usr/local/bin/kopia-gdrive
-kg() { /usr/local/bin/kopia-gdrive --config-file "$CONFIG" "$@"; }
+if [ -f "$BIN" ]; then
+  install -m 0755 "$BIN" /usr/local/bin/kopia-gdrive
+  KG=/usr/local/bin/kopia-gdrive
+else
+  echo "   (using already-installed $KG)"
+fi
+kg() { "$KG" --config-file "$CONFIG" "$@"; }
 
 echo "== installing credentials and generating repository password =="
 install -d -m 0700 "$ETC"
@@ -212,7 +235,7 @@ After=network-online.target
 Type=oneshot
 EnvironmentFile=${ETC}/env
 Environment=KOPIA_CHECK_FOR_UPDATES=false
-ExecStart=/usr/local/bin/kopia-gdrive --config-file ${CONFIG} snapshot create ${SNAPSHOT_PATHS}
+ExecStart=${KG} --config-file ${CONFIG} snapshot create ${SNAPSHOT_PATHS}
 ${BACKUP_EXTRA}
 Nice=10
 IOSchedulingClass=idle
@@ -242,7 +265,7 @@ After=network-online.target
 Type=oneshot
 EnvironmentFile=${ETC}/env
 Environment=KOPIA_CHECK_FOR_UPDATES=false
-ExecStart=/usr/local/bin/kopia-gdrive --config-file ${CONFIG} snapshot verify --verify-files-percent=10
+ExecStart=${KG} --config-file ${CONFIG} snapshot verify --verify-files-percent=10
 ${VERIFY_EXTRA}
 Nice=10
 IOSchedulingClass=idle

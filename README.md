@@ -80,15 +80,19 @@ Additional machines: repeat on each machine with the same `client.json`
 or copy an existing machine's token as `gdrive-token.json` instead of
 `client.json` to skip the browser consent.
 
-### Arch Linux (AUR)
+### Arch Linux
 
-No cloning or manual downloads — install
-[`kopia-gdrive-bin`](https://aur.archlinux.org/packages/kopia-gdrive-bin)
-with your AUR helper, then run the setup from the directory holding
-your `client.json`:
+Install the `kopia-gdrive-bin` package, then run the setup from the
+directory holding your `client.json`:
 
 ```sh
-yay -S kopia-gdrive-bin        # or: paru -S kopia-gdrive-bin
+# prebuilt package from the release page (also available for aarch64):
+sudo pacman -U https://github.com/arsenixprime/kopia-gdrive-setup/releases/download/v0.4.0/kopia-gdrive-bin-0.4.0-1-x86_64.pkg.tar.zst
+
+# or build it yourself from the PKGBUILD:
+git clone https://github.com/arsenixprime/kopia-gdrive-setup
+cd kopia-gdrive-setup/aur && makepkg -si
+
 cd ~/Downloads                 # wherever client.json is
 sudo kopia-gdrive-setup
 ```
@@ -96,7 +100,10 @@ sudo kopia-gdrive-setup
 The package installs the checksum-pinned release binary as
 `/usr/bin/kopia-gdrive` and the setup script as `kopia-gdrive-setup`.
 All overrides (including roaming mode) and day-2 operations work the
-same as above. The PKGBUILD source lives in [`aur/`](aur/).
+same as above. The PKGBUILD source lives in [`aur/`](aur/); the
+package will also be published to the AUR as
+[`kopia-gdrive-bin`](https://aur.archlinux.org/packages/kopia-gdrive-bin)
+once AUR account registration reopens.
 
 ## What it sets up
 
